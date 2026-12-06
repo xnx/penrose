@@ -1,27 +1,18 @@
-# example2.py
+# example2.py: a "sun", from five B_S triangles around their apex.
+import cmath
 import math
-from penrose import PenroseP3, BtileS, BtileL
+from penrose import PenroseP3, BtileS
 
-# A "sun", with randomly-coloured tiles and including arc paths
+# The triangles' apexes are at the origin, and their bases join the points
+# z_k = exp(i k pi/5) on the unit circle, k = 0, 1, ..., 5. Each triangle is
+# the mirror image of the next, so A and C alternate between the z_k.
+z = [cmath.exp(1j * k * math.pi / 5) for k in range(6)]
+tiles = [BtileS(z[k], 0, z[k + 1]) if k % 2 == 0 else BtileS(z[k + 1], 0, z[k])
+         for k in range(5)]
 
-scale = 100
-config={'draw-arcs': True, 'tile-opacity': 0.6,
-        'random-tile-colours': True, 'Aarc-colour': '#f44',
-        'Carc-colour': '#44f'}
-tiling = PenroseP3(scale, ngen=4, config=config)
-
-theta = math.pi / 5
-alpha = math.cos(theta)
-rot = math.cos(theta) + 1j*math.sin(theta)
-A1 = scale + 0.j
-B = 0 + 0j
-C1 = C2 = A1 * rot
-A2 = A3 = C1 * rot
-C3 = C4 = A3 * rot
-A4 = A5 = C4 * rot
-C5 = -A1
-tiling.set_initial_tiles([BtileS(A1, B, C1), BtileS(A2, B, C2),
-                          BtileS(A3, B, C3), BtileS(A4, B, C4),
-                          BtileS(A5, B, C5)])
+config = {'tile-opacity': 0.9, 'stroke-colour': '#800',
+          'Stile-colour': '#f00', 'Ltile-colour': '#ff0'}
+tiling = PenroseP3(ngen=4, config=config)
+tiling.set_initial_tiles(tiles)
 tiling.make_tiling()
 tiling.write_svg('example2.svg')

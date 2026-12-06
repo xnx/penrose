@@ -1,37 +1,23 @@
-# example4.py
+# example5.py: the arcs of a star alone, without its tiles.
+import cmath
 import math
-from penrose import PenroseP3, BtileS, BtileL
+from penrose import PenroseP3, BtileL, phi
 
-# A "sun" with colours varying with distance from the centre.
+def polar(r, degrees):
+    return cmath.rect(r, math.radians(degrees))
 
-scale = 100
+tiles = []
+for k in range(5):
+    if k % 2 == 0:
+        B, C = polar(1, 36 * k), polar(phi, 36 * (k + 1))
+    else:
+        B, C = polar(1, 36 * (k + 1)), polar(phi, 36 * k)
+    tiles.append(BtileL(0, B, C))
 
-def get_h(e):
-    r = abs(e.centre()) / scale
-    v = min(int(15*r), 15)
-    h1, h2 = hex(v)[2], hex(15-v)[2]
-    return h1, h2
-def Ltile_colour(e):
-    return '#f{0}0'.format(get_h(e)[0])
-def Stile_colour(e):
-    return '#f{0}0'.format(get_h(e)[1])
-
-config={'tile-opacity': 0.9, 'stroke-colour': '#000',
-        'Stile-colour': Stile_colour, 'Ltile-colour': Ltile_colour}
-tiling = PenroseP3(scale*1.1, ngen=6, config=config)
-
-theta = math.pi / 5
-alpha = math.cos(theta)
-rot = math.cos(theta) + 1j*math.sin(theta)
-A1 = scale + 0.j
-B = 0 + 0j
-C1 = C2 = A1 * rot
-A2 = A3 = C1 * rot
-C3 = C4 = A3 * rot
-A4 = A5 = C4 * rot
-C5 = -A1
-tiling.set_initial_tiles([BtileS(A1, B, C1), BtileS(A2, B, C2),
-                          BtileS(A3, B, C3), BtileS(A4, B, C4),
-                          BtileS(A5, B, C5)])
+config = {'draw-tiles': False, 'draw-arcs': True, 'arc-stroke-width': 0.15,
+          'Aarc-colour': '#ff5e25', 'Carc-colour': '#255eff',
+          'rotate': -math.pi / 2}
+tiling = PenroseP3(ngen=5, config=config)
+tiling.set_initial_tiles(tiles)
 tiling.make_tiling()
 tiling.write_svg('example5.svg')
