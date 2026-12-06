@@ -1,37 +1,20 @@
-# example6.py
+# example6.py: a sun in shades of grey, darkening from its centre to its edge.
+import cmath
 import math
-from penrose import PenroseP3, BtileS, BtileL
+from penrose import PenroseP3, BtileS
 
-# A "sun" with colours varying with distance from the centre.
+z = [cmath.exp(1j * k * math.pi / 5) for k in range(6)]
+tiles = [BtileS(z[k], 0, z[k + 1]) if k % 2 == 0 else BtileS(z[k + 1], 0, z[k])
+         for k in range(5)]
 
-scale = 100
+def grey(e):
+    """White at the centre of the sun, shading to black at its edge."""
+    v = 15 - min(int(15 * abs(e.centre())), 15)
+    return f'#{v:x}{v:x}{v:x}'
 
-def get_h(e):
-    r = abs(e.centre()) / scale
-    v = 15-min(int(15*r), 15)
-    return hex(v)[2]
-def Ltile_colour(e):
-    return '#{0}{0}{0}'.format(get_h(e))
-def Stile_colour(e):
-    return '#{0}{0}{0}'.format(get_h(e))
-
-config={'tile-opacity': 1, 'stroke-colour': '#fff', 'base-stroke-width': 0,
-        'Stile-colour': Stile_colour, 'Ltile-colour': Ltile_colour}
-tiling = PenroseP3(scale*1.1, ngen=4, config=config)
-
-theta = math.pi / 5
-alpha = math.cos(theta)
-rot = math.cos(theta) + 1j*math.sin(theta)
-A1 = scale + 0.j
-B = 0 + 0j
-C1 = C2 = A1 * rot
-A2 = A3 = C1 * rot
-C3 = C4 = A3 * rot
-A4 = A5 = C4 * rot
-C5 = -A1
-tiling.set_initial_tiles([BtileS(A1, B, C1), BtileS(A2, B, C2),
-                          BtileS(A3, B, C3), BtileS(A4, B, C4),
-                          BtileS(A5, B, C5)])
+config = {'tile-opacity': 1, 'base-stroke-width': 0,
+          'Ltile-colour': grey, 'Stile-colour': grey}
+tiling = PenroseP3(ngen=4, config=config)
+tiling.set_initial_tiles(tiles)
 tiling.make_tiling()
 tiling.write_svg('example6.svg')
-

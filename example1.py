@@ -1,18 +1,13 @@
-# example1.py
+# example1.py: the deflation of a single B_L triangle.
 import math
-from penrose import PenroseP3, BtileL, psi
+from penrose import PenroseP3, BtileL, phi
 
-# A simple example starting with a BL tile
+# A B_L triangle with sides of unit length, its base on the x-axis and
+# centred on the origin.
+A, C = -phi / 2, phi / 2
+B = 1j * math.sin(math.pi / 5)
 
-scale = 100
-tiling = PenroseP3(scale, ngen=5)
-
-theta = 2*math.pi / 5
-rot = math.cos(theta) + 1j*math.sin(theta)
-A = -scale/2 + 0j
-B = scale/2 * rot
-C = scale/2 / psi + 0j
+tiling = PenroseP3(ngen=5)
 tiling.set_initial_tiles([BtileL(A, B, C)])
 tiling.make_tiling()
-
 tiling.write_svg('example1.svg')
